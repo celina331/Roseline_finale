@@ -1,0 +1,25 @@
+{
+  "info": { "name": "E-Commerce API - TP3", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "productId", "value": "" }
+  ],
+  "item": [
+    { "name": "1. Register", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/auth/register", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}" } } },
+    { "name": "2. Register duplicate (409)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/auth/register", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}" } } },
+    { "name": "3. Register missing fields (400)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/auth/register", "body": { "mode": "raw", "raw": "{ \"email\": \"x@example.com\" }" } } },
+    { "name": "4. Login valid (saves token)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.token) pm.collectionVariables.set('token', j.token);"] } }], "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/auth/login", "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}" } } },
+    { "name": "5. Login invalid (401)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/auth/login", "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"wrong\"\n}" } } },
+    { "name": "6. Get all products", "request": { "method": "GET", "url": "{{baseUrl}}/api/products" } },
+    { "name": "7. Get one product", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" } },
+    { "name": "8. Create product (JWT)", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const j = pm.response.json(); if (j._id) pm.collectionVariables.set('productId', j._id);"] } }], "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{\n  \"name\": \"Gaming Mouse\",\n  \"description\": \"RGB wired mouse\",\n  \"price\": 24.99,\n  \"category\": \"Electronics\",\n  \"imageUrl\": \"https://picsum.photos/seed/mouse/400\",\n  \"stock\": 50\n}" } } },
+    { "name": "9. Update product (JWT)", "request": { "method": "PUT", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/api/products/{{productId}}", "body": { "mode": "raw", "raw": "{ \"price\": 19.99, \"stock\": 45 }" } } },
+    { "name": "10. Delete product (JWT)", "request": { "method": "DELETE", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/api/products/{{productId}}" } },
+    { "name": "11. Create without token (401)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{ \"name\": \"X\", \"price\": 1, \"category\": \"Y\" }" } } },
+    { "name": "12. Create with invalid token (401)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer invalid.token.here"}], "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{ \"name\": \"X\", \"price\": 1, \"category\": \"Y\" }" } } },
+    { "name": "13. Invalid product ID (400)", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/123" } },
+    { "name": "14. Unknown product ID (404)", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/64b64c1f9f1b2c0012345678" } },
+    { "name": "15. Create invalid product (400)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/api/products", "body": { "mode": "raw", "raw": "{ \"name\": \"\", \"price\": -5 }" } } }
+  ]
+}
