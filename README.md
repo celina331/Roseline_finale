@@ -191,7 +191,7 @@ npm run dev
 The API will be available at:
 
 ```text
-http://localhost:5000
+http://https://roseline-finale-4.onrender.com/
 ```
 
 ### Step 6: Populate the database
@@ -319,7 +319,7 @@ cd backend
 npm install
 cp .env.example .env      # then fill in your values
 npm run seed              # insert the sample products
-npm run dev               # http://localhost:5000
+npm run dev               # http://https://roseline-finale-4.onrender.com/
 
 # Frontend (optional, repository root)
 npm install

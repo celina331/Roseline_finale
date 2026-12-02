@@ -1,7 +1,7 @@
 {
   "info": { "name": "E-Commerce API - TP3", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "baseUrl", "value": "http://https://roseline-finale-4.onrender.com/" },
     { "key": "token", "value": "" },
     { "key": "productId", "value": "" }
   ],
