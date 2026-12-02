@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 
 # Roseline - E-Commerce Backend
 
@@ -249,3 +250,96 @@ The API is designed to communicate with a React frontend and can be extended wit
 
 **Developed by Celine TACHEKORT**  
 **ENSTA - WAMD - 2026/2027**
+=======
+# Roseline – E-Commerce (Frontend React + Backend REST API)
+
+**Student name:** _Your Name Here_
+**Module:** WAMD – ENSTA – SS/IA, First Semester 2026 – TD–TP 3
+
+## Application description
+Roseline is a flower shop e-commerce application. The React + Redux frontend (TD–TP 2) is in the repository root (`src/`). The backend (TD–TP 3) is in `backend/`: a REST API that stores products and users in MongoDB Atlas, handles registration/login with JWT, protects product management endpoints with JWT or OAuth2 access tokens, and applies rate limiting.
+
+## Technologies used
+- Frontend: React, Redux Toolkit, Vite
+- Backend: Node.js, Express.js 5, MongoDB Atlas, Mongoose, bcryptjs, jsonwebtoken, express-rate-limit, cors, dotenv
+- Tests: Postman / Thunder Client; OAuth 2.0 with Google
+
+## Backend structure
+```
+backend/
+├── config/db.js
+├── models/            User.js, Product.js
+├── controllers/       authController.js, productController.js
+├── middleware/        authMiddleware.js, rateLimiter.js, errorHandler.js
+├── routes/            authRoutes.js, productRoutes.js
+├── app.js             Express app (CORS, limiter, routes, errors)
+├── server.js          DB connection + server start
+├── seed.js            Sample products (the 6 Roseline products)
+├── postman/           Postman collection
+├── screenshots/       Test screenshots
+└── .env.example
+```
+
+## Database models
+**Product**: `name` (String, required) · `description` (String) · `price` (Number ≥ 0, required) · `category` (String, required) · `imageUrl` (String) · `stock` (Number ≥ 0) · timestamps
+
+**User**: `name` (String, required) · `email` (String, required, unique) · `passwordHash` (String, bcrypt) · timestamps
+
+## API endpoints
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| POST | /api/auth/register | Register a new user | Public |
+| POST | /api/auth/login | Login, returns a JWT (5 requests / 15 min / IP) | Public |
+| GET | /api/products | List all products | Public |
+| GET | /api/products/:id | Get one product | Public |
+| POST | /api/products | Create a product | JWT or OAuth2 token |
+| PUT | /api/products/:id | Update a product | JWT or OAuth2 token |
+| DELETE | /api/products/:id | Delete a product | JWT or OAuth2 token |
+
+Status codes: 200, 201, 400, 401, 404, 409, 429, 500. Errors use one format: `{ "success": false, "message": "..." }`.
+
+## JWT authentication mechanism
+1. `POST /api/auth/login` checks the email and compares the password with the stored bcrypt hash.
+2. If valid, a JWT (payload: user id and email, signed with `JWT_SECRET`, lifetime `JWT_EXPIRES_IN`) is returned.
+3. The client sends `Authorization: Bearer <JWT_TOKEN>` on protected requests.
+4. `middleware/authMiddleware.js` extracts the token and verifies it. Valid → the request continues. Missing or invalid → `401 Unauthorized`.
+5. The same middleware also accepts an **OAuth2 access token** issued by Google (checked against Google's tokeninfo endpoint and `GOOGLE_CLIENT_ID`).
+
+The secret is only read from the `JWT_SECRET` environment variable.
+
+## Rate limiting
+- All `/api` routes: 100 requests / 15 minutes / IP
+- `POST /api/auth/login`: 5 requests / 15 minutes / IP
+- Exceeded → `429 Too Many Requests`
+
+## Installation and running
+```bash
+# Backend
+cd backend
+npm install
+cp .env.example .env      # then fill in your values
+npm run seed              # insert the sample products
+npm run dev               # http://localhost:5000
+
+# Frontend (optional, repository root)
+npm install
+npm run dev
+```
+
+## MongoDB and environment variables
+1. Create a cluster on MongoDB Atlas.
+2. Database Access → create a database user.
+3. Network Access → Add Current IP Address.
+4. Connect → Drivers → copy the connection string into `MONGODB_URI` (database name: `ecommerce`).
+5. Generate a secret: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` and put it in `JWT_SECRET`.
+6. For OAuth2, create a Google OAuth client and put its ID in `GOOGLE_CLIENT_ID`.
+
+`.env` is excluded by `.gitignore`. Only `.env.example` (placeholders) is committed.
+
+## OAuth 2.0 test (Postman / Thunder Client)
+- Authorization URL: `https://accounts.google.com/o/oauth2/v2/auth`
+- Token URL: `https://oauth2.googleapis.com/token`
+- Flow: Authorization Code with PKCE, scope `openid email profile`
+- Redirect URI: `https://oauth.pstmn.io/v1/callback` (registered in Google Cloud Console)
+- Send the access token as `Authorization: Bearer <ACCESS_TOKEN>` to `POST /api/products`.
+>>>>>>> Stashed changes
